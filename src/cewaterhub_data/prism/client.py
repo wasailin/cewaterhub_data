@@ -22,7 +22,7 @@ from __future__ import annotations
 import io
 import zipfile
 from collections.abc import Iterable, Iterator
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -32,6 +32,7 @@ from .._common.http import build_client, request
 from .._common.logging import get_logger
 from .constants import REGIONS, RESOLUTIONS, VARIABLES
 from .errors import PRISMError, PRISMValidationError
+from .geometry import load_geometry
 from .validate import validate_date_range
 
 if TYPE_CHECKING:
@@ -41,6 +42,28 @@ logger = get_logger(__name__)
 
 PRISM_BASE = "https://services.nacse.org/prism/data/get"
 MAX_ZIP_BYTES = 200 * 1024 * 1024  # safety limit on downloaded archives
+ZIP_MAGIC = b"PK\x03\x04"
+
+
+def _check_prism_payload(content: bytes) -> None:
+    """Raise ``PRISMError`` if PRISM returned a throttle message instead of a ZIP.
+
+    PRISM responds with HTTP 200 + ``application/octet-stream`` even for
+    rate-limit messages (text body starting with ``"You have tried to
+    download..."``). We detect non-ZIP payloads here so callers don't end
+    up with a corrupt file on disk.
+    """
+    if content.startswith(ZIP_MAGIC):
+        return
+    snippet = content[:300].decode("utf-8", errors="replace").strip()
+    if "more than twice" in snippet.lower() or "blocked" in snippet.lower():
+        raise PRISMError(
+            "PRISM throttled the download (>2 requests for this file in one day). "
+            f"Server response: {snippet}"
+        )
+    raise PRISMError(
+        f"PRISM did not return a ZIP archive. Response starts with: {snippet!r}"
+    )
 
 
 class PRISMClient:
@@ -79,6 +102,7 @@ class PRISMClient:
         temporal: str = "daily",
         bbox: tuple[float, float, float, float] | None = None,
         polygon: Any | None = None,
+        polygon_crs: str | None = None,
     ) -> xr.Dataset:
         """Fetch a single PRISM grid as an ``xarray.Dataset``.
 
@@ -90,8 +114,19 @@ class PRISMClient:
             resolution: One of ``RESOLUTIONS`` (``"4km"`` or ``"800m"``).
             temporal: ``"daily"`` / ``"monthly"`` / ``"annual"``.
             bbox: Optional ``(min_lon, min_lat, max_lon, max_lat)`` clip.
-            polygon: Optional shapely ``Polygon`` / ``MultiPolygon`` clip
-                (WGS84). Wins over ``bbox`` when both are given.
+            polygon: Optional clip geometry. Accepts any of:
+                * a shapely ``Polygon`` / ``MultiPolygon`` /
+                  ``GeometryCollection``
+                * a path (``str`` or ``Path``) to a shapefile, GeoJSON,
+                  GeoPackage, KML, etc. — anything GDAL/OGR can read
+                * a GeoJSON ``dict`` (Geometry, Feature, or
+                  FeatureCollection)
+                Multi-feature inputs are unioned. Non-WGS84 CRSs are
+                reprojected automatically. Wins over ``bbox`` when both
+                are given.
+            polygon_crs: CRS of ``polygon`` when it's a shapely geometry
+                in something other than WGS84. Ignored for file/GeoJSON
+                inputs (the CRS comes from the source).
 
         Returns:
             An ``xarray.Dataset`` with one data variable named after
@@ -109,6 +144,7 @@ class PRISMClient:
                 f"PRISM response too large ({len(content)} bytes > {MAX_ZIP_BYTES})",
                 response=resp,
             )
+        _check_prism_payload(content)
 
         try:
             tif_bytes = _extract_tif_bytes(content)
@@ -118,7 +154,8 @@ class PRISMClient:
             ) from exc
 
         if polygon is not None:
-            tif_bytes = _clip_polygon(tif_bytes, polygon)
+            geom = load_geometry(polygon, source_crs=polygon_crs)
+            tif_bytes = _clip_polygon(tif_bytes, geom)
         elif bbox is not None:
             tif_bytes = _clip_bbox(tif_bytes, bbox)
 
@@ -131,7 +168,7 @@ class PRISMClient:
         ds.attrs["citation"] = (
             "PRISM Climate Group, Oregon State University, "
             "https://prism.oregonstate.edu, accessed "
-            f"{datetime.utcnow().date().isoformat()}"
+            f"{datetime.now(timezone.utc).date().isoformat()}"
         )
         return ds
 
@@ -145,6 +182,7 @@ class PRISMClient:
         temporal: str = "daily",
         bbox: tuple[float, float, float, float] | None = None,
         polygon: Any | None = None,
+        polygon_crs: str | None = None,
     ) -> Iterator[xr.Dataset]:
         """Yield grids one at a time — useful for long time series.
 
@@ -160,6 +198,7 @@ class PRISMClient:
                 temporal=temporal,
                 bbox=bbox,
                 polygon=polygon,
+                polygon_crs=polygon_crs,
             )
 
     def get_grid_to_file(
@@ -183,6 +222,7 @@ class PRISMClient:
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
         resp = request(self._client, "GET", url)
+        _check_prism_payload(resp.content)
         target.write_bytes(resp.content)
         return target
 

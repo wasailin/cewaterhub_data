@@ -27,6 +27,7 @@ from __future__ import annotations
 from .client import PRISMClient
 from .constants import REGIONS, RESOLUTIONS, VARIABLES
 from .errors import PRISMError
+from .geometry import load_geometry
 from .validate import validate_date_range
 
 __all__ = [
@@ -35,5 +36,6 @@ __all__ = [
     "REGIONS",
     "RESOLUTIONS",
     "VARIABLES",
+    "load_geometry",
     "validate_date_range",
 ]

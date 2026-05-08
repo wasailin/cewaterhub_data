@@ -6,6 +6,7 @@ CDO requires NOAA_API_KEY; tests are skipped when it's unset.
 from __future__ import annotations
 
 import os
+from collections.abc import Iterator
 
 import pytest
 
@@ -31,7 +32,7 @@ def _skip_if_no_token() -> None:
 
 
 @pytest.fixture(scope="module")
-def cdo() -> CDOClient:
+def cdo() -> Iterator[CDOClient]:
     _skip_if_no_token()
     c = CDOClient()
     yield c
@@ -114,7 +115,7 @@ def test_cdo_stream_data(cdo: CDOClient) -> None:
 
 
 @pytest.fixture(scope="module")
-def access() -> AccessClient:
+def access() -> Iterator[AccessClient]:
     c = AccessClient()
     yield c
     c.close()

@@ -7,6 +7,8 @@ known stations to keep load on the agency low.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import pytest
 
 from cewaterhub_data.usgs import NWISClient
@@ -21,7 +23,7 @@ SITE_POTOMAC = "01646500"
 
 
 @pytest.fixture(scope="module")
-def client() -> NWISClient:
+def client() -> Iterator[NWISClient]:
     c = NWISClient()
     yield c
     c.close()

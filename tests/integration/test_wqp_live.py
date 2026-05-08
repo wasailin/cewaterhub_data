@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import pytest
 
 from cewaterhub_data.wqp import WQPClient
@@ -10,7 +12,7 @@ pytestmark = pytest.mark.integration
 
 
 @pytest.fixture(scope="module")
-def client() -> WQPClient:
+def client() -> Iterator[WQPClient]:
     c = WQPClient()
     yield c
     c.close()

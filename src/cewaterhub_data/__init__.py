@@ -14,6 +14,16 @@ PRISM module.
 
 from __future__ import annotations
 
+import os as _os
+
+from ._common.dotenv import load_dotenv
+
 __version__ = "0.1.0"
 
-__all__ = ["__version__"]
+# Auto-load the nearest ``.env`` so application code (not just tests) sees
+# tokens like NOAA_API_KEY without manual wiring. Existing env vars are
+# never overridden. Set ``CEWATERHUB_DISABLE_DOTENV=1`` to opt out.
+if _os.environ.get("CEWATERHUB_DISABLE_DOTENV", "").lower() not in ("1", "true", "yes"):
+    load_dotenv()
+
+__all__ = ["__version__", "load_dotenv"]

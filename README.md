@@ -28,6 +28,16 @@ cp .env.example .env
 # edit .env, set NOAA_API_KEY=...
 ```
 
+The package auto-loads the nearest `.env` (walking up from the current
+working directory) on import — application code doesn't have to call
+anything. Existing process env vars are never overridden. To opt out,
+set `CEWATERHUB_DISABLE_DOTENV=1`. To load a specific file explicitly:
+
+```python
+from cewaterhub_data import load_dotenv
+load_dotenv("/path/to/.env")
+```
+
 | Agency | Variable | Required? | Get it at |
 | --- | --- | --- | --- |
 | NOAA | `NOAA_API_KEY` | Yes for `noaa` module | https://www.ncdc.noaa.gov/cdo-web/token |
@@ -84,6 +94,13 @@ ds = client.get_grid(
     region="us",
     resolution="4km",
 )  # returns xarray.Dataset
+
+# Clip to a study area — pass a shapefile, GeoJSON, GeoPackage, etc.
+ds_co = client.get_grid(
+    variable="ppt",
+    date="2024-01-15",
+    polygon="watersheds/colorado.shp",   # str / Path / GeoJSON dict / shapely geom
+)
 ```
 
 ## Design
