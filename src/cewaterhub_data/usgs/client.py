@@ -155,17 +155,29 @@ class NWISClient:
         start: str | datetime | None = None,
         end: str | datetime | None = None,
     ) -> TimeSeriesResponse:
-        """Groundwater level observations (parameter 72019)."""
-        return self._fetch_timeseries(
-            "gwlevels",
-            sites=sites,
-            state_code=state_code,
-            huc=huc,
-            bbox=bbox,
-            parameter_codes=["72019"],
-            start=start,
-            end=end,
+        """Groundwater level observations (parameter 72019).
+
+        The /gwlevels endpoint only serves RDB and WaterML — it rejects
+        ``format=json``. We fetch RDB and translate to ``Observation``
+        rows so callers see the same shape as ``get_daily_values``.
+        """
+        if start is None or end is None:
+            raise ValueError("start and end are required")
+        params = self._site_selectors(
+            sites=sites, state_code=state_code, huc=huc, bbox=bbox
         )
+        params["format"] = "rdb"
+        params["startDT"] = _to_iso_date(start)
+        params["endDT"] = _to_iso_date(end)
+        url = f"{self.base_url}/gwlevels"
+        resp = request(self._client, "GET", url, params=params)
+        try:
+            observations = _parse_gwlevels_rdb(resp.text)
+        except Exception as exc:
+            raise NWISError(
+                f"Could not parse gwlevels RDB response: {exc}", response=resp
+            ) from exc
+        return TimeSeriesResponse(observations=observations, raw={"rdb": resp.text})
 
     def search_sites(
         self,
@@ -399,6 +411,45 @@ def _looks_like_rdb_typespec(cell: str) -> bool:
     if not cell:
         return True
     return cell[0].isdigit() and cell[-1] in ("s", "n", "d")
+
+
+def _parse_gwlevels_rdb(text: str) -> list[Observation]:
+    """Parse a USGS /gwlevels RDB document into Observation rows.
+
+    Relevant columns: ``site_no``, ``lev_dt`` (date), ``lev_tm`` (time),
+    ``lev_tz_cd`` (tz code), ``lev_va`` (depth-to-water in feet),
+    ``station_nm`` (sometimes present, often absent — site name lookup
+    is callers' responsibility if missing).
+    """
+    obs: list[Observation] = []
+    for record in _parse_generic_rdb(text):
+        site_id = record.get("site_no", "")
+        if not site_id:
+            continue
+        date_str = record.get("lev_dt", "").strip()
+        time_str = (record.get("lev_tm") or "").strip()
+        if not date_str:
+            continue
+        ts_text = f"{date_str}T{time_str}" if time_str else date_str
+        ts = _parse_datetime(ts_text)
+        raw_value = record.get("lev_va", "")
+        try:
+            value: float | None = float(raw_value) if raw_value not in ("", None) else None
+        except ValueError:
+            value = None
+        obs.append(
+            Observation(
+                site_id=site_id,
+                site_name=record.get("station_nm", ""),
+                parameter_code="72019",
+                parameter_name=PARAMETER_NAMES.get("72019", "Depth to Water (ft)"),
+                unit="ft",
+                datetime=ts,
+                value=value,
+                qualifiers=(record.get("lev_status_cd"),) if record.get("lev_status_cd") else (),
+            )
+        )
+    return obs
 
 
 def _parse_site_rdb(text: str) -> list[Site]:

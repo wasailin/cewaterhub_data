@@ -80,4 +80,7 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra -m 'not integration'"
+markers = [
+    "integration: hits live public APIs (deselect with '-m \"not integration\"', enable with '-m integration')",
+]
