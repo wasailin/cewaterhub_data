@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cache directories used by clients
+.cewaterhub_cache/
+
+# Local data
+*.parquet
+*.tif
+*.zip
+*.nc
+!tests/**/*.parquet
+!tests/**/*.tif
+!tests/**/*.zip
+!tests/**/*.nc
