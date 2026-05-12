@@ -64,6 +64,12 @@ load_dotenv("/path/to/custom.env")  # explicit override
 
 ## 2. Installation & configuration
 
+### Prerequisites
+
+- Python **3.10+** (3.10 – 3.13 supported and classified in [pyproject.toml](pyproject.toml)).
+- A recent `pip`.
+- A Python environment you control. `cewaterhub-data` does not ship a venv — bring your own (`python -m venv`, conda, uv, Poetry, etc.) and activate it before installing. The library has no opinions about which environment manager you use; it only declares its own runtime dependencies.
+
 ### Install matrix
 
 | Command | What you get |
@@ -73,6 +79,20 @@ load_dotenv("/path/to/custom.env")  # explicit override
 | `pip install cewaterhub-data[cache]` | Adds `hishel` for a shared on-disk HTTP cache. |
 | `pip install cewaterhub-data[all]` | PRISM + cache. |
 | `pip install cewaterhub-data[dev]` | `pytest`, `respx`, `mypy`, `ruff` for development. |
+
+For development / pre-release installs from a git checkout:
+
+```bash
+git clone https://github.com/wasailin/cewaterhub_data_access_modules.git
+cd cewaterhub_data_access_modules
+pip install -e ".[prism,cache,dev]"
+```
+
+Verify the install resolved and the package imports cleanly:
+
+```bash
+python -c "import cewaterhub_data; print(cewaterhub_data.__version__)"
+```
 
 See [pyproject.toml](pyproject.toml) for exact pins.
 

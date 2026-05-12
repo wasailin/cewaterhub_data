@@ -11,13 +11,39 @@ This is a plain Python library — not an MCP server. Every public function is s
 
 ## Install
 
+### Requirements
+
+- **Python 3.10+** (3.10, 3.11, 3.12, 3.13 supported).
+- A recent `pip`.
+- Your own Python environment — `cewaterhub-data` does **not** bundle a venv. Create one with `python -m venv .venv`, `conda create`, `uv venv`, etc., and activate it before installing.
+
+### From PyPI
+
 ```bash
 pip install cewaterhub-data            # USGS, WQP, NOAA
-pip install cewaterhub-data[prism]     # adds xarray + rasterio for PRISM
-pip install cewaterhub-data[all]       # everything (PRISM + on-disk HTTP cache)
+pip install cewaterhub-data[prism]     # adds xarray + rasterio + geopandas for PRISM
+pip install cewaterhub-data[cache]     # adds hishel for on-disk HTTP cache
+pip install cewaterhub-data[all]       # PRISM + cache
 ```
 
-Python 3.10+.
+### From source
+
+```bash
+git clone https://github.com/wasailin/cewaterhub_data_access_modules.git
+cd cewaterhub_data_access_modules
+pip install .                          # regular install
+pip install -e ".[prism,cache,dev]"    # editable, with extras + dev tools
+```
+
+### Verify
+
+```bash
+python -c "import cewaterhub_data; print(cewaterhub_data.__version__)"
+```
+
+### Platform notes
+
+`pip install cewaterhub-data[prism]` resolves binary wheels for `rasterio`, `geopandas`, `shapely`, and `numpy` on Windows, macOS, and Linux (x86_64 / arm64) — no system GDAL build required. If you're on a niche platform without wheels, install GDAL via conda first (`conda install -c conda-forge gdal rasterio geopandas`) and then `pip install cewaterhub-data` (no extras).
 
 ## Configure
 

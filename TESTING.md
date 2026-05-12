@@ -19,7 +19,7 @@ pytest -m integration
 
 ## Dependencies
 
-Verified working with the shared venv at `C:\Users\linku\Documents\Company\codes\venv` on Python 3.12.3.
+Verified on Python **3.12.3**; any Python ≥ 3.10 environment that you create yourself (`python -m venv`, conda, uv, etc.) works. The repository does not ship a venv — activate your own before running the suite.
 
 ### Required (always)
 
