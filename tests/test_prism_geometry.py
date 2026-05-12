@@ -10,8 +10,7 @@ import pytest
 geopandas = pytest.importorskip("geopandas")
 shapely_geom = pytest.importorskip("shapely.geometry")
 
-from cewaterhub_data.prism import PRISMError, load_geometry
-
+from cewaterhub_data.prism import PRISMError, load_geometry  # noqa: E402  -- after importorskip
 
 COLORADO_BOX_WGS84 = [
     [-109.05, 37.0],

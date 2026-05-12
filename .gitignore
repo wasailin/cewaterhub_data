@@ -25,6 +25,9 @@ env/
 .idea/
 *.swp
 
+# Claude Code per-developer config (do not track)
+.claude/
+
 # OS
 .DS_Store
 Thumbs.db

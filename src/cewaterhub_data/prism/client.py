@@ -287,8 +287,8 @@ def _tif_bytes_to_dataset(tif_bytes: bytes, *, variable: str) -> xr.Dataset:
         nodata = src.nodata
         height, width = arr.shape
 
-        xs = np.array([transform * (col + 0.5, 0)[0] for col in range(width)])
-        ys = np.array([transform * (0, row + 0.5)[1] for row in range(height)])
+        xs = np.array([(transform * (col + 0.5, 0))[0] for col in range(width)])
+        ys = np.array([(transform * (0, row + 0.5))[1] for row in range(height)])
         data = np.where(arr.mask, np.nan, arr.data) if hasattr(arr, "mask") else np.asarray(arr)
 
         ds = xr.Dataset(

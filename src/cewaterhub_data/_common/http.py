@@ -7,6 +7,8 @@ retry policy, the same caching behaviour, and the same User-Agent.
 from __future__ import annotations
 
 import os
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _pkg_version
 from typing import Any
 
 import httpx
@@ -24,7 +26,16 @@ from .logging import get_logger
 logger = get_logger(__name__)
 
 DEFAULT_TIMEOUT = httpx.Timeout(60.0, connect=10.0)
-DEFAULT_USER_AGENT = "cewaterhub-data/0.1.0 (+https://github.com/wasailin/cewaterhub_data_access_modules)"
+
+try:
+    _VERSION = _pkg_version("cewaterhub-data")
+except PackageNotFoundError:
+    _VERSION = "0+unknown"
+
+DEFAULT_USER_AGENT = (
+    f"cewaterhub-data/{_VERSION} "
+    "(+https://github.com/wasailin/cewaterhub_data_access_modules)"
+)
 
 _RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 

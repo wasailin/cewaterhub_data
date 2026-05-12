@@ -133,6 +133,6 @@ def test_access_get_daily_summaries(access: AccessClient) -> None:
     assert rows, "expected at least one daily summary row"
     sample = rows[0]
     # Access API returns flat dicts; the station / date keys should be present.
-    keys = {k.lower() for k in sample.keys()}
-    assert "station" in keys or "STATION".lower() in keys
-    assert any(k.lower() == "date" for k in sample.keys())
+    keys = {k.lower() for k in sample}
+    assert "station" in keys
+    assert "date" in keys
