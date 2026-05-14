@@ -2,6 +2,8 @@
 
 Clean, [MCP](https://modelcontextprotocol.io)-tool-styled Python clients for the four data agencies CEWaterHub draws from: **USGS**, **PRISM**, **WQP**, and **NOAA**.
 
+Developed by **[Lynxce](https://lynxce-env.com)** for [CEWaterHub](https://cewaterhub.com). Support: [support@cewaterhub.com](mailto:support@cewaterhub.com).
+
 This is a plain Python library — not an MCP server. Every public function is small, typed, single-purpose, and easy to wrap in an MCP server, an HTTP API, or a notebook.
 
 - USGS — Water Services (NWIS) daily / instantaneous values, monitoring locations, statistics, groundwater levels
@@ -148,6 +150,12 @@ ds_co = client.get_grid(
 
 ## License
 
-[Apache-2.0](LICENSE).
+[Apache-2.0](LICENSE). Copyright © 2026 [Lynxce](https://lynxce-env.com). See [NOTICE](NOTICE) for attribution requirements.
 
 Data is owned by the respective agencies — please cite them when you publish. See each module's README for citation guidance.
+
+## Support & contact
+
+- Maintainer: [Lynxce](https://lynxce-env.com) — developer of CEWaterHub
+- Support: [support@cewaterhub.com](mailto:support@cewaterhub.com)
+- Issues: [GitHub Issues](https://github.com/wasailin/cewaterhub_data_access_modules/issues)

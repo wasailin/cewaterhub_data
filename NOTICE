@@ -1,0 +1,18 @@
+cewaterhub-data
+Copyright 2026 Lynxce (https://lynxce-env.com)
+
+This product is developed by Lynxce (https://lynxce-env.com) for
+CEWaterHub (https://cewaterhub.com).
+
+Support: support@cewaterhub.com
+
+This product includes software licensed under the Apache License,
+Version 2.0 (see LICENSE). Redistributions of this software, in source
+or binary form, must retain this NOTICE file and the attribution above
+per Section 4(d) of the Apache License, Version 2.0.
+
+---
+
+Data accessed through this library is owned by the respective agencies
+(USGS, NOAA / NCEI, PRISM Climate Group, Water Quality Portal). Cite
+them per each module's citation guidance when publishing.

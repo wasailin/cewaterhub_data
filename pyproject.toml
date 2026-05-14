@@ -9,9 +9,12 @@ description = "Clean, MCP-tool-styled Python clients for USGS, PRISM, WQP, and N
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE"]
 authors = [
     { name = "Lynxce", email = "contact@lynxce-env.com" },
+]
+maintainers = [
+    { name = "CEWaterHub Support (Lynxce)", email = "support@cewaterhub.com" },
 ]
 keywords = [
     "usgs", "nwis", "prism", "noaa", "cdo", "wqp",
@@ -62,9 +65,11 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/wasailin/cewaterhub_data_access_modules"
+Homepage = "https://cewaterhub.com"
 Repository = "https://github.com/wasailin/cewaterhub_data_access_modules"
 Issues = "https://github.com/wasailin/cewaterhub_data_access_modules/issues"
+Developer = "https://lynxce-env.com"
+Support = "mailto:support@cewaterhub.com"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cewaterhub_data"]
@@ -80,6 +85,7 @@ include = [
     "DOCUMENTATION.md",
     "TESTING.md",
     "LICENSE",
+    "NOTICE",
     ".env.example",
     "pyproject.toml",
 ]

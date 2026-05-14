@@ -8,6 +8,8 @@ file is the deep dive.
 - Python: 3.10+
 - Layout: one subpackage per agency (`usgs`, `prism`, `wqp`, `noaa`) plus a
   private `_common` shared layer.
+- Developed by [Lynxce](https://lynxce-env.com) for [CEWaterHub](https://cewaterhub.com).
+  Support: [support@cewaterhub.com](mailto:support@cewaterhub.com).
 
 ---
 
